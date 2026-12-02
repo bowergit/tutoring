@@ -7559,6 +7559,31 @@ function LessonDetailSheet({ lesson, payState, lessonRate, onClose, onToggleFree
     if (error) setSaveError(error.message || 'Could not save these notes.'); else onSaved?.();
   }
   const notesChanged = notes.trim() !== (lesson.tutor_notes || '').trim();
+
+  // One lesson at a different price: a longer session, a discount, a sibling
+  // joining in. Saved on the lesson itself, which every balance, the parent
+  // page and the payment matching already put ahead of the usual rate. Not
+  // offered where the price is not the lesson's own: hourly lessons have their
+  // own controls, a weekly plan charges by the week, and a lesson settled
+  // before the reset is never charged. Never while money is masked either,
+  // so a fake figure cannot be saved over a real one.
+  const hasOwnPrice = lesson.rate_charged != null && lesson.rate_charged !== '';
+  const canPrice = !hourly && !cancelled && !lesson.is_complimentary && !lesson.pre_settled
+    && !TTWeekly.covers(lesson) && PRIVACY_MONEY_MODE === 'normal' && lessonRate != null;
+  const [lessonPrice, setLessonPrice] = useState(lessonRate != null ? String(Number(lessonRate)) : '');
+  const priceChanged = canPrice && lessonPrice !== '' && Number(lessonPrice) !== Number(lessonRate);
+  async function saveLessonPrice(toUsual) {
+    setSaving(true); setSaveError('');
+    const change = toUsual
+      ? { rate_charged: null, charge_overridden: false }
+      : { rate_charged: Math.round(Number(lessonPrice) * 100) / 100, charge_overridden: true };
+    const ok = await saved(() => supabase.from('tutoring_lessons').update(change).eq('id', lesson.id));
+    // Money already received is spread again, oldest lesson first, so a
+    // cheaper lesson does not stay over-paid and a dearer one short.
+    if (ok) await supabase.rpc('reallocate_student_payments', { p_student_id: lesson.student_id });
+    setSaving(false);
+    if (!ok) setSaveError('Could not save the price. Try again.'); else onSaved?.();
+  }
   async function saveHourly() {
     setSaving(true); setSaveError('');
     const change = { duration_minutes: len === '' ? null : Number(len), charge_overridden: ownPrice, is_complimentary: free, tutor_notes: notes.trim() || null };
@@ -7587,6 +7612,32 @@ function LessonDetailSheet({ lesson, payState, lessonRate, onClose, onToggleFree
             : st.partial ? <span className="pill warn">part paid · {M(st.paid, moneySeed + ':paid')} of {M(st.rate, moneySeed)}</span>
             : <span className="pill warn">unpaid</span>}
         </div>
+
+        {canPrice && (
+          <div className="field" style={{marginBottom:16}}>
+            <label>Price for this lesson</label>
+            <div style={{display:'flex', gap:8, alignItems:'center'}}>
+              <div className="money-input" style={{flex:1}}><span>£</span>
+                <input type="number" inputMode="decimal" min="0" step="0.01" value={lessonPrice}
+                  onChange={e => setLessonPrice(e.target.value)} aria-label="Price for this lesson" />
+              </div>
+              {priceChanged && (
+                <button type="button" className="btn save" style={{flex:'0 0 auto'}}
+                  disabled={saving || !(Number(lessonPrice) >= 0)} onClick={() => saveLessonPrice(false)}>
+                  {saving ? 'Saving…' : 'Save price'}
+                </button>
+              )}
+            </div>
+            <div style={{fontSize:'0.76rem', color:'var(--muted)', marginTop:4, lineHeight:1.45}}>
+              {hasOwnPrice
+                ? <>Set for this lesson only.{' '}
+                    <button type="button" onClick={() => saveLessonPrice(true)} disabled={saving} style={{
+                      background:'none', border:'none', padding:0, color:'var(--accent)', fontFamily:'inherit',
+                      fontSize:'inherit', fontWeight:650, cursor:'pointer'}}>Use the usual price</button></>
+                : 'Change it for this lesson only. Other lessons keep the usual price.'}
+            </div>
+          </div>
+        )}
 
         {/* The receipt: exactly what was paid, when, and how. */}
         {st.payments.length > 0 && (
@@ -10339,7 +10390,7 @@ function App() {
           ))}
         </div>
 
-        {!loading && <div className="version-tag">v6.62.1</div>}
+        {!loading && <div className="version-tag">v6.63.0</div>}
       </div>
 
       {showAddModal && (
