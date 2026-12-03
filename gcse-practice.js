@@ -7,7 +7,7 @@
   const escape = value => String(value).replace(/[&<>"']/g, character =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
-  window.mountGcsePractice = async (container, token) => {
+  window.mountGcsePractice = (container, token) => {
     const request = async options => {
       const response = await fetch(endpoint, {
         ...options, cache: 'no-store',
@@ -146,6 +146,8 @@
     }
 
     panel.addEventListener('toggle', () => { if (panel.open) refresh(); });
-    window.addEventListener('focus', () => { if (panel.open) refresh(); });
+    const refreshOnFocus = () => { if (panel.open) refresh(); };
+    window.addEventListener('focus', refreshOnFocus);
+    return () => window.removeEventListener('focus', refreshOnFocus);
   };
 })();
