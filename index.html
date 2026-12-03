@@ -1083,6 +1083,14 @@
   }
   .gcse-group { padding: 9px 0; }
   .gcse-topic { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border, #ccc); }
+  .gcse-topic-heading { display: flex; align-items: center; gap: 10px; }
+  .gcse-topic .gcse-topic-heading a { color: var(--ink); font-size: .95rem; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+  .gcse-tick {
+    width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center;
+    font: inherit; color: var(--ink); border: 1px solid var(--muted);
+    border-radius: 8px; background: var(--bg); cursor: pointer;
+  }
+  .gcse-tick[data-practised="true"] { background: var(--accent, #ffa500); color: #111; border-color: transparent; }
   .gcse-topic:first-of-type { margin-top: 6px; }
   .gcse-topic .hr-note { margin: 0; }
   .gcse-topic a { font-size: .83rem; width: fit-content; }
@@ -1094,7 +1102,7 @@
 <div id="root"></div>
 <script src="weekly-billing.js?v=6.45.0"></script>
 <script src="hourly-billing.js?v=6.62.0"></script>
-<script src="gcse-practice.js?v=2"></script>
+<script src="gcse-practice.js?v=3"></script>
 <script type="text/babel">
 const { useState, useEffect } = React;
 
