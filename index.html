@@ -1070,11 +1070,31 @@
   .card { scroll-margin-top: 92px; }
 </style>
 <link rel="stylesheet" href="ux.css?v=6.44.2">
+<style>
+  .gcse-card { margin: 4px 0 16px; padding: 12px; }
+  .gcse-card .hr-note { color: var(--muted); font-size: .82rem; }
+  .gcse-card .gcse-topic a { color: var(--ink); text-decoration: underline; }
+  .gcse-card summary { cursor: pointer; }
+  .gcse-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gcse-controls label { display: grid; gap: 4px; font-size: .8rem; min-width: 0; }
+  .gcse-controls input, .gcse-controls select, .gcse-buttons button {
+    font: inherit; color: var(--ink); background: var(--bg);
+    padding: 8px; border: 1px solid var(--muted); border-radius: 8px; min-width: 0;
+  }
+  .gcse-group { padding: 9px 0; }
+  .gcse-topic { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border, #ccc); }
+  .gcse-topic:first-of-type { margin-top: 6px; }
+  .gcse-topic .hr-note { margin: 0; }
+  .gcse-topic a { font-size: .83rem; width: fit-content; }
+  .gcse-buttons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .gcse-buttons button { cursor: pointer; font-size: .75rem; }
+</style>
 </head>
 <body>
 <div id="root"></div>
 <script src="weekly-billing.js?v=6.45.0"></script>
 <script src="hourly-billing.js?v=6.62.0"></script>
+<script src="gcse-practice.js?v=2"></script>
 <script type="text/babel">
 const { useState, useEffect } = React;
 
@@ -8616,6 +8636,15 @@ function HourlyTuitionSheet({ student, lessons, session, onChanged, onClose }) {
   );
 }
 
+function StudentGcsePractice({ token }) {
+  const container = React.useRef(null);
+  useEffect(() => {
+    if (window.mountGcsePractice) return window.mountGcsePractice(container.current, token);
+    container.current.textContent = 'GCSE practice could not load. Refresh to try again.';
+  }, [token]);
+  return <div ref={container} />;
+}
+
 function StudentCard({ student, lessons, payments, bundles, allocations = [], allStudents, rateHistory, focused, session, onEdit, onDataChanged, open = false, onToggle }) {
   const M = useMoney();
   const N = useNameDisplay();
@@ -8881,6 +8910,10 @@ function StudentCard({ student, lessons, payments, bundles, allocations = [], al
             <button className="btn more action-muted" data-wt="moretools" onClick={() => setShowMoreTools(true)}><AppIcon name="tools" /><span>More tools</span></button>
             {student.general_notes && <button className="btn notes action-muted" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}><AppIcon name="notes" /><span>{notesOpen ? 'Hide notes' : 'Notes'}</span></button>}
           </div>
+
+          {open && danielOnly && student.id === 'e3dd2718-2993-41d9-8472-48fdc97d027a' && student.student_token && (
+            <StudentGcsePractice token={student.student_token} />
+          )}
 
           {(student.school || displayYear || referredBy || referrals.length > 0) && (
             <React.Fragment>
