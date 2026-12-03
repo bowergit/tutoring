@@ -251,6 +251,23 @@
   .lesson-note-label { font-size: .64rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
 </style>
 <link rel="stylesheet" href="ux.css?v=6.44.1">
+<style>
+  .gcse-card { margin: 0 0 16px; }
+  .gcse-card summary { cursor: pointer; }
+  .gcse-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gcse-controls label { display: grid; gap: 4px; font-size: .8rem; min-width: 0; }
+  .gcse-controls input, .gcse-controls select, .gcse-buttons button {
+    font: inherit; color: var(--ink); background: var(--bg);
+    padding: 8px; border: 1px solid var(--muted); border-radius: 8px; min-width: 0;
+  }
+  .gcse-group { padding: 9px 0; }
+  .gcse-topic { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border, #ccc); }
+  .gcse-topic:first-of-type { margin-top: 6px; }
+  .gcse-topic .hr-note { margin: 0; }
+  .gcse-topic a { font-size: .83rem; width: fit-content; }
+  .gcse-buttons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .gcse-buttons button { cursor: pointer; font-size: .75rem; }
+</style>
 </head>
 <body>
 <div class="wrap" id="app">
@@ -1046,6 +1063,7 @@
       ? (data.progress ? 'Your lessons and how your papers are going' : 'Your lessons')
       : 'Progress, lessons and payment status'}</div>
     ${nextHTML}
+    ${/^zachy young$/i.test(data.name.trim()) ? '<div id="gcse-practice"></div>' : ''}
     ${pupilView ? '' : renderAccount(data.account, data.can_settle_up, data.name, data.weekly)}
     ${pupilView ? '' : renderWeekly(data.weekly)}
     ${pupilView ? '' : renderHourly(data.hourly)}
@@ -1058,6 +1076,14 @@
     ${renderList(data.recent || [], 'rec-', false)}
     ${pupilView ? '' : renderBooking(data.tutor?.booking_url)}
   `;
+  const practiceContainer = document.getElementById('gcse-practice');
+  if (practiceContainer) {
+    const script = document.createElement('script');
+    script.src = 'gcse-practice.js?v=1';
+    script.onload = () => window.mountGcsePractice(practiceContainer, token);
+    script.onerror = () => { practiceContainer.textContent = 'GCSE practice could not load. Refresh to try again.'; };
+    document.head.append(script);
+  }
   renderUpcoming();
   if (!pupilView) wireWeekly(data.weekly, `${FN_BASE}/student-portal?t=${encodeURIComponent(token)}${previewQuery}`);
   wireChart(data.progress);
