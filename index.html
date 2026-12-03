@@ -1070,39 +1070,12 @@
   .card { scroll-margin-top: 92px; }
 </style>
 <link rel="stylesheet" href="ux.css?v=6.44.2">
-<style>
-  .gcse-card { margin: 4px 0 16px; padding: 12px; }
-  .gcse-card .hr-note { color: var(--muted); font-size: .82rem; }
-  .gcse-card .gcse-topic a { color: var(--ink); text-decoration: underline; }
-  .gcse-card summary { cursor: pointer; }
-  .gcse-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .gcse-controls label { display: grid; gap: 4px; font-size: .8rem; min-width: 0; }
-  .gcse-controls input, .gcse-controls select, .gcse-buttons button {
-    font: inherit; color: var(--ink); background: var(--bg);
-    padding: 8px; border: 1px solid var(--muted); border-radius: 8px; min-width: 0;
-  }
-  .gcse-group { padding: 9px 0; }
-  .gcse-topic { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border, #ccc); }
-  .gcse-topic-heading { display: flex; align-items: center; gap: 10px; }
-  .gcse-topic .gcse-topic-heading a { color: var(--ink); font-size: .95rem; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
-  .gcse-tick {
-    width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center;
-    font: inherit; color: var(--ink); border: 1px solid var(--muted);
-    border-radius: 8px; background: var(--bg); cursor: pointer;
-  }
-  .gcse-tick[data-practised="true"] { background: var(--accent, #ffa500); color: #111; border-color: transparent; }
-  .gcse-topic:first-of-type { margin-top: 6px; }
-  .gcse-topic .hr-note { margin: 0; }
-  .gcse-topic a { font-size: .83rem; width: fit-content; }
-  .gcse-buttons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-  .gcse-buttons button { cursor: pointer; font-size: .75rem; }
-</style>
 </head>
 <body>
 <div id="root"></div>
 <script src="weekly-billing.js?v=6.45.0"></script>
 <script src="hourly-billing.js?v=6.62.0"></script>
-<script src="gcse-practice.js?v=3"></script>
+<script src="gcse-practice.js?v=4"></script>
 <script type="text/babel">
 const { useState, useEffect } = React;
 
