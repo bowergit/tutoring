@@ -74,16 +74,23 @@
           progress.get(a).practised_on.localeCompare(progress.get(b).practised_on));
         return `<details class="gcse-group" data-group="${escape(group)}" ${query || mode !== 'all' || openGroups.has(group) ? 'open' : ''}>
           <summary>${escape(group)} (${visible.length})</summary>
-          ${visible.map(([id, name, url]) => `<div class="gcse-topic" data-topic="${id}">
-            <strong>${escape(name)}</strong>
-            <span class="hr-note">${escape(describe(progress.get(id)))}</span>
-            <a href="${escape(url)}" target="_blank" rel="noopener noreferrer">Corbettmaths practice</a>
-            <div class="gcse-buttons">
-              <button type="button" data-outcome="completed">Did a question</button>
-              <button type="button" data-outcome="independent">Independently</button>
-              <button type="button" data-outcome="help">Needed help</button>
-            </div>
-          </div>`).join('')}
+          ${visible.map(([id, name, url]) => {
+            const item = progress.get(id);
+            const tickLabel = item ? 'Log another question' : 'Log a question';
+            return `<div class="gcse-topic" data-topic="${id}">
+              <div class="gcse-topic-heading">
+                <button class="gcse-tick" type="button" data-outcome="completed"
+                  aria-label="${tickLabel} for ${escape(name)}" title="${tickLabel}"
+                  data-practised="${Boolean(item)}"><span aria-hidden="true">${item ? '✓' : ''}</span></button>
+                <a href="${escape(url)}" target="_blank" rel="noopener noreferrer" title="Open Corbettmaths practice">${escape(name)}</a>
+              </div>
+              <span class="hr-note">${escape(describe(item))}</span>
+              <div class="gcse-buttons">
+                <button type="button" data-outcome="independent">Independently</button>
+                <button type="button" data-outcome="help">Needed help</button>
+              </div>
+            </div>`;
+          }).join('')}
         </details>`;
       }).join('') || '<p class="hr-note">No topics match.</p>';
     }
