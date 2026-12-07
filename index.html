@@ -326,6 +326,15 @@
     font-weight: 700; color: var(--warn);
   }
   .attn .chevron { color: var(--warn); }
+  /* A section folded shut behind its heading, gliding open when tapped. */
+  .fold-head { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
+    background:none; border:none; padding:0; margin:16px 0 8px; cursor:pointer; font-family:inherit; color:inherit; text-align:left; }
+  .fold-head .section-label { margin:0; }
+  .fold-head .chev-fold { color:var(--muted); transition:transform .25s ease; flex-shrink:0; }
+  .fold.open .fold-head .chev-fold { transform:rotate(90deg); }
+  .fold-body { display:grid; grid-template-rows:0fr; transition:grid-template-rows .3s cubic-bezier(0.4,0,0.2,1); }
+  .fold.open .fold-body { grid-template-rows:1fr; }
+  .fold-body-inner { overflow:hidden; min-height:0; }
   .attn-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(0.4,0,0.2,1); }
   .attn.open .attn-body { grid-template-rows: 1fr; }
   .attn-body-inner { overflow: hidden; min-height: 0; padding: 0 15px; }
@@ -3602,6 +3611,24 @@ async function authHeaders(extra = {}) {
   return { ...extra, Authorization: `Bearer ${data?.session?.access_token ?? ''}` };
 }
 
+// A heading that opens and closes the section under it. Starts shut, so
+// money that has nothing to do with tutoring stays out of the way until asked
+// for. The open state lives in the component, so it shuts again next time.
+function Fold({ title, summary, children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`fold${open ? ' open' : ''}`}>
+      <button type="button" className="fold-head" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <span className="section-label">{title}</span>
+        <span style={{display:'flex', alignItems:'center', gap:8, fontSize:'0.78rem', color:'var(--muted)'}}>
+          {summary}<span className="chev-fold" aria-hidden="true">›</span>
+        </span>
+      </button>
+      <div className="fold-body" inert={open ? undefined : ''}><div className="fold-body-inner">{children}</div></div>
+    </div>
+  );
+}
+
 function MonzoPanel({ students, onDataChanged }) {
   const M = useRawMoney();
   const N = useNameDisplay();
@@ -3699,9 +3726,13 @@ function MonzoPanel({ students, onDataChanged }) {
       </button>
       {msg && <div style={{fontSize:'0.8rem', color:'var(--muted)', marginBottom:10}}>{msg}</div>}
 
-      <div className="section-label" style={{marginTop:16}}>
-        Unrecognised transfers{pending ? ` (${pending.length})` : ''}
-      </div>
+      {/* Folded shut: most of what lands here is money that has nothing to do
+          with tutoring, and it was filling the panel. The heading still says
+          how many and how much, so a real payment is not missed. */}
+      <Fold title="Not matched to a student"
+        summary={pending === null ? 'Loading…'
+          : pending.length === 0 ? 'None'
+          : `${pending.length} · ${M(pending.reduce((s, t) => s + Number(t.amount || 0), 0), 'monzo-pending-total')}`}>
       <div style={{fontSize:'0.78rem', color:'var(--muted)', marginBottom:10, lineHeight:1.45}}>
         Money that came in but doesn't match a student. Assign one and every future
         transfer from that account is logged automatically; "Never tutoring" hides
@@ -3750,12 +3781,10 @@ function MonzoPanel({ students, onDataChanged }) {
           </div>
         </div>
       ))}
+      </Fold>
 
       {blocked.length > 0 && (
-        <>
-          <div className="section-label" style={{marginTop:20}}>
-            Never tutoring · {blocked.length}
-          </div>
+        <Fold title="Never tutoring" summary={String(blocked.length)}>
           <div style={{fontSize:'0.78rem', color:'var(--muted)', marginBottom:8, lineHeight:1.45}}>
             Money from these accounts is skipped without asking.
           </div>
@@ -3772,7 +3801,7 @@ function MonzoPanel({ students, onDataChanged }) {
               >Unblock</button>
             </div>
           ))}
-        </>
+        </Fold>
       )}
     </div>
   );
@@ -10404,7 +10433,7 @@ function App() {
           ))}
         </div>
 
-        {!loading && <div className="version-tag">v6.63.0</div>}
+        {!loading && <div className="version-tag">v6.63.1</div>}
       </div>
 
       {showAddModal && (
