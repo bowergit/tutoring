@@ -15,14 +15,26 @@
     })));
   }
   function ledger(lessons, payments, studentId, rate) {
-    let remaining = Math.round(payments.filter(p => p.student_id === studentId && !p.deleted_at).reduce((s,p) => s + Number(p.amount), 0) * 100);
+    // Payments are used up oldest first, against the oldest charge first, and
+    // each row remembers which ones covered it, so it can say when it was paid.
+    const queue = payments.filter(p => p.student_id === studentId && !p.deleted_at)
+      .map(p => ({ payment: p, left: Math.round(Number(p.amount) * 100) }))
+      .sort((a,b) => String(a.payment.date_paid || '').localeCompare(String(b.payment.date_paid || '')));
+    let at = 0;
     return financialLessons(lessons.filter(l => l.student_id === studentId), studentId)
       .filter(l => l.status !== 'cancelled' && !l.pre_settled)
       .sort((a,b) => (a.lesson_date + (a.start_time || '')).localeCompare(b.lesson_date + (b.start_time || '')))
       .map(l => {
         const amount = l.is_complimentary ? 0 : Math.round(rate(l) * 100);
-        const paid = Math.min(Math.max(remaining, 0), amount); remaining -= paid;
-        return { ...l, amount: amount / 100, paid: paid / 100, due: l.is_weekly_charge ? l.lesson_date < today() : l.lesson_date <= today(), left: (amount - paid) / 100 };
+        let paid = 0; const paid_by = [];
+        while (paid < amount && at < queue.length) {
+          const take = Math.min(queue[at].left, amount - paid);
+          if (take > 0) { paid += take; queue[at].left -= take; paid_by.push({ payment: queue[at].payment, amount: take / 100 }); }
+          if (queue[at].left <= 0) at++;
+        }
+        // The payment that finished it off, or the latest so far if it is part paid.
+        const paid_on = paid_by.length ? paid_by[paid_by.length - 1].payment.date_paid || null : null;
+        return { ...l, amount: amount / 100, paid: paid / 100, paid_on, paid_by, due: l.is_weekly_charge ? l.lesson_date < today() : l.lesson_date <= today(), left: (amount - paid) / 100 };
       });
   }
   root.TTWeekly = { today, covers, financialLessons, ledger,

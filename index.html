@@ -1082,7 +1082,7 @@
 </head>
 <body>
 <div id="root"></div>
-<script src="weekly-billing.js?v=6.45.0"></script>
+<script src="weekly-billing.js?v=6.64.0"></script>
 <script src="hourly-billing.js?v=6.62.0"></script>
 <script src="gcse-practice.js?v=4"></script>
 <script type="text/babel">
@@ -8181,6 +8181,7 @@ function WeeklyTuitionSheet({ student, lessons, payments, rateHistory, onChanged
   const slot = `${DAYS[day]} ${niceTime(time)}, ${format.toLowerCase()}, one hour`;
 
   const entries = TTWeekly.ledger(lessons, payments, student.id, l => rateForLesson(l, rateHistory));
+  const shortDay = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' });
   const dates = TTWeekly.charges(student.id).filter(c => c.plan_id === plan?.id && !c.waived);
   const agreementUrl = new URL('student.html', window.location.href);
   agreementUrl.searchParams.set('t', student.public_token);
@@ -8278,7 +8279,10 @@ Thanks!` : '';
           {view === 'statement' && <>
             <div style={{overflowX:'auto'}}>
               <table className="wk-table"><thead><tr><th>Date</th><th>Charge</th><th>Amount</th><th>Status</th></tr></thead><tbody>
-                {entries.map(r => <tr key={r.id}><td>{r.lesson_date}</td><td>{r.is_weekly_charge ? 'Weekly' : 'Lesson'}</td><td>{moneyText(r.amount)}</td><td>{r.is_complimentary ? 'Waived' : r.left <= 0.005 ? 'Paid' : !r.due ? 'Scheduled' : r.paid > 0 ? 'Part paid' : 'Due'}</td></tr>)}
+                {entries.map(r => <tr key={r.id}><td>{shortDay(r.lesson_date)}</td><td>{r.is_weekly_charge ? 'Weekly' : 'Lesson'}</td><td>{moneyText(r.amount)}</td><td>{r.is_complimentary ? 'Waived'
+                  : r.left <= 0.005 ? (r.paid_on ? `Paid on ${shortDay(r.paid_on)}` : 'Paid')
+                  : r.paid > 0 ? (r.paid_on ? `Part paid on ${shortDay(r.paid_on)}` : 'Part paid')
+                  : !r.due ? 'Scheduled' : 'Due'}</td></tr>)}
               </tbody></table>
             </div>
             <div className="btn-row"><button type="button" className="btn cancel" style={{flex:1}} onClick={() => go('main')}>Back</button></div>
@@ -8730,7 +8734,8 @@ function StudentCard({ student, lessons, payments, bundles, allocations = [], al
     if (weeklyActive) {
       const entry = TTWeekly.ledger(studentLessons, studentPayments, student.id, row => rateForLesson(row, rateHistory)).find(row => row.id === l.id);
       const paid = (entry?.paid || 0) * moneyScale;
-      return {rate, paid, payments:[], settled: TTWeekly.covers(l) || l.pre_settled || l.is_complimentary || paid >= rate - 0.005, partial: paid > 0.005 && paid < rate - 0.005};
+      const received = (entry?.paid_by || []).map(x => ({ ...x.payment, allocated: x.amount * moneyScale }));
+      return {rate, paid, payments: received, settled: TTWeekly.covers(l) || l.pre_settled || l.is_complimentary || paid >= rate - 0.005, partial: paid > 0.005 && paid < rate - 0.005};
     }
     const info = payInfoByLessonId[l.id];
     const paid = info ? info.paid : 0;
@@ -10433,7 +10438,7 @@ function App() {
           ))}
         </div>
 
-        {!loading && <div className="version-tag">v6.63.1</div>}
+        {!loading && <div className="version-tag">v6.64.0</div>}
       </div>
 
       {showAddModal && (

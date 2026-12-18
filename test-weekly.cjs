@@ -15,6 +15,10 @@ assert(W.financialLessons([],'s').every(l=>l.status==='scheduled'),'Future charg
 const paid=W.ledger([],[{student_id:'s',amount:100}],'s',l=>l.rate_charged);
 assert.deepEqual(paid.map(r=>r.paid),[80,20],'Payments cover oldest charges first');
 assert.deepEqual(paid.map(r=>r.left),[0,60]);
+const dated=W.ledger([],[{id:'b',student_id:'s',amount:100,date_paid:'2026-12-30'},{id:'a',student_id:'s',amount:50,date_paid:'2026-12-22'},{id:'x',student_id:'s',amount:80,date_paid:'2026-12-01',deleted_at:'2026-12-02'}],'s',l=>l.rate_charged);
+assert.deepEqual(dated.map(r=>[r.paid,r.paid_on]),[[80,'2026-12-30'],[70,'2026-12-30']],'Paid on the date of the payment that finished it, whatever order they arrive in');
+assert.deepEqual(dated[0].paid_by.map(x=>[x.payment.id,x.amount]),[['a',50],['b',30]],'A charge split across two payments lists both; deleted ones never count');
+assert.equal(W.ledger([],[],'s',l=>l.rate_charged)[0].paid_on,null,'Nothing paid, no date');
 W.set([plan],[{...fees[0],amount:0,waived:true},fees[1]]);
 assert.equal(W.ledger([],[{student_id:'s',amount:80}],'s',l=>l.rate_charged)[1].paid,80,'Waived fee leaves credit for next week');
 W.set([{...plan,ends_before:'2026-12-29'}],fees);
