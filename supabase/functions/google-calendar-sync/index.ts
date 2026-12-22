@@ -8,7 +8,13 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
 const SYNC_WINDOW_DAYS_PAST = 7
-const SYNC_WINDOW_DAYS_FUTURE = 90
+// The Earned chart shows six whole months after this one. 215 days always
+// reaches the end of the sixth, whatever day it is; at 90 the chart fell away
+// after three months though the lessons were sitting in the calendar.
+const SYNC_WINDOW_DAYS_FUTURE = 215
+// Names nobody has claimed are only offered as new students from the nearer
+// part of that, so a one-off appointment in the summer is not a suggestion now.
+const SUGGEST_DAYS_FUTURE = 90
 const DELETE_CHUNK = 50
 
 // How often a name has to turn up in the sync window before the app offers it
@@ -513,6 +519,7 @@ async function runSync_(opts: {
   // is the worst of the available behaviours.
   let failed = 0
   const pending = new Map<string, any>()
+  const suggestUntil = new Date(now.getTime() + SUGGEST_DAYS_FUTURE * 86400000)
 
   for (const item of events) {
     const start = eventStart_(item)
@@ -527,6 +534,7 @@ async function runSync_(opts: {
     const match = matchStudent_(title, matchers)
     if (match.ignored) continue
     if (!match.studentId) {
+      if (start > suggestUntil) continue
       unmatchedTitles.set(title, (unmatchedTitles.get(title) || 0) + 1)
       if (start >= now) {
         const prev = nextDateByTitle.get(title)

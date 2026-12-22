@@ -104,7 +104,10 @@ then `function App()` near the end.
 **Calendar sync** (`google-calendar-sync`, live only)
 - Runs every two hours via pg_cron, plus on Sync and when a student is added.
   Reads Google (OAuth) or a pasted `.ics` link; if both exist, Google wins.
-- Window: 7 days back, 90 ahead. Fetch one day wider than the deletion window.
+- Window: 7 days back, 215 ahead (fills the six future months on the Earned
+  chart). Fetch one day wider than the deletion window. Unclaimed names are only
+  suggested as students from the next 90 days. `privacy.html` states the window:
+  change both together.
 - An empty calendar read never deletes anything.
 - Matching: custom pattern, then full name, then first name, longest first.
   Archived students still claim their own events so they do not fall to
