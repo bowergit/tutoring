@@ -124,7 +124,8 @@
     td{padding:9px 6px;border-bottom:1px solid #dfe7e3;vertical-align:top}.num{text-align:right;font-variant-numeric:tabular-nums}
     .total td{border-bottom:0;font-weight:800;font-size:16px;border-top:2px solid #15211f}.bar{height:5px;background:#ffa500;border-radius:3px;margin-bottom:26px}
     .notes{white-space:pre-wrap}.actions{margin:24px 0}.actions button{font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;border:0;background:#ffa500;cursor:pointer}
-    @media print{.actions{display:none}main{padding:0}}`;
+    @media print{.actions{display:none}main{padding:0}}
+    @media screen and (max-width:600px){main{padding:20px 16px}.top{flex-direction:column;gap:14px;margin-bottom:14px}.box{min-width:0}body{font-size:13px}th,td{padding-left:3px;padding-right:3px}th{font-size:10px;letter-spacing:0}}`;
 
   // Invoice figures the way a person writes them: "£100", not "£100.00/hr"
   // (the column heading says it is per hour), and "1.5" hours, not "90 min".
@@ -140,7 +141,7 @@
     const payTo = [inv.tutor_name, ...address, inv.tutor_email, inv.tutor_phone].filter(Boolean).map(esc).join('<br>');
     const billTo = [inv.payer_name || (inv.payer === 'council' ? 'Local authority' : 'Parent or guardian'),
       inv.payer_reference ? 'Ref: ' + inv.payer_reference : ''].filter(Boolean).map(esc).join('<br>');
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Invoice ${esc(inv.number)}</title><style>${PRINT_CSS}</style></head>
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ${esc(inv.number)}</title><style>${PRINT_CSS}</style></head>
       <body><main><div class="bar"></div><div class="top"><div><h1>Invoice</h1><div class="muted">${inv.status === 'draft' ? 'Draft, not yet issued' : `${esc(inv.number)} · issued ${esc(dateLabel(String(inv.issued_at).slice(0, 10)))}`}</div>
       <div class="muted">Tuition for ${esc(inv.student_name)}, ${esc(dateLabel(inv.period_start))} to ${esc(dateLabel(inv.period_end))}</div></div>
       <div class="box"><div class="label">From</div>${payTo || '&nbsp;'}</div></div>
@@ -150,7 +151,78 @@
       <tr class="total"><td colspan="4">Total due</td><td class="num">${esc(money(inv.total))}</td></tr></tbody></table>
       ${inv.invoice_notes ? `<div class="label">Payment details</div><div class="notes">${esc(inv.invoice_notes)}</div>` : ''}
       ${inv.status === 'void' ? '<p style="color:#b3261e;font-weight:700">This invoice has been cancelled.</p>' : ''}
-      <div class="actions"><button onclick="window.print()">Print or save as PDF</button></div></main></body></html>`;
+      </main></body></html>`;
+  }
+
+  // The same invoice as a real PDF, to send on WhatsApp or email. Drawn rather
+  // than printed: a web app opened from an iPhone's Home Screen cannot print,
+  // so its Print button did nothing at all. Takes the jsPDF class, returns the
+  // document. Keep what it says in step with invoiceHTML above.
+  function invoicePDF(inv, JsPDF) {
+    const doc = new JsPDF({ unit: 'pt', format: 'a4' });
+    const L = 48, R = 547, FOOT = 790;
+    const INK = [21, 33, 31], MUTED = [89, 105, 101], FAINT = [135, 147, 143], RULE = [223, 231, 227];
+    let y = 48;
+    const put = (text, x, at, o = {}) => {
+      doc.setFont('helvetica', o.bold ? 'bold' : 'normal'); doc.setFontSize(o.size || 10.5); doc.setTextColor(...(o.color || INK));
+      doc.text(String(text), x, at, { align: o.align || 'left' });
+    };
+    const rule = (at, color, w) => { doc.setDrawColor(...color); doc.setLineWidth(w); doc.line(L, at, R, at); };
+    const wrap = (text, w, size) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(size || 10.5); return doc.splitTextToSize(String(text), w); };
+    const room = need => { if (y + need > FOOT) { doc.addPage(); y = 60; return true; } return false; };
+
+    doc.setFillColor(255, 165, 0); doc.rect(L, y, R - L, 4, 'F');
+    y += 40;
+    const top = y;
+    put('Invoice', L, y, { bold: true, size: 22 });
+    y += 20;
+    put(inv.status === 'draft' ? 'Draft, not yet issued' : `${inv.number} · issued ${dateLabel(String(inv.issued_at).slice(0, 10))}`, L, y, { color: MUTED });
+    wrap(`Tuition for ${inv.student_name}, ${dateLabel(inv.period_start)} to ${dateLabel(inv.period_end)}`, 290).forEach(t => { y += 15; put(t, L, y, { color: MUTED }); });
+
+    const address = String(inv.tutor_address || '').split(/[\n,]/).map(x => x.trim()).filter(Boolean);
+    let fy = top - 12;
+    put('FROM', 365, fy, { bold: true, size: 8, color: FAINT });
+    [inv.tutor_name, ...address, inv.tutor_email, inv.tutor_phone].filter(Boolean)
+      .flatMap(t => wrap(t, R - 365)).forEach(t => { fy += 14; put(t, 365, fy); });
+
+    y = Math.max(y, fy) + 30;
+    put('BILL TO', L, y, { bold: true, size: 8, color: FAINT });
+    [inv.payer_name || (inv.payer === 'council' ? 'Local authority' : 'Parent or guardian'),
+      inv.payer_reference ? 'Ref: ' + inv.payer_reference : ''].filter(Boolean)
+      .flatMap(t => wrap(t, 300)).forEach(t => { y += 14; put(t, L, y); });
+
+    const C = { hours: 285, rate: 365, note: 380, amount: R };
+    const heads = () => {
+      put('LESSON', L, y, { bold: true, size: 8, color: FAINT });
+      put('LENGTH (HOURS)', C.hours, y, { bold: true, size: 8, color: FAINT, align: 'right' });
+      put('RATE PER HOUR', C.rate, y, { bold: true, size: 8, color: FAINT, align: 'right' });
+      put('CHARGE', C.amount, y, { bold: true, size: 8, color: FAINT, align: 'right' });
+      rule(y + 8, INK, 1.2); y += 26;
+    };
+    y += 36; heads();
+    (inv.lines || []).forEach(l => {
+      if (room(20)) heads();
+      put(dateLabel(l.date) + (l.start ? ' · ' + timeLabel(l.start) : ''), L, y);
+      put(hours(l.minutes) || '-', C.hours, y, { align: 'right' });
+      put(l.rate != null ? wholeMoney(l.rate) : '-', C.rate, y, { align: 'right' });
+      if (l.note) put(l.note, C.note, y, { size: 9, color: MUTED });
+      put(money(l.amount), C.amount, y, { align: 'right' });
+      rule(y + 9, RULE, 0.6); y += 25;
+    });
+    if (!(inv.lines || []).length) { put('No lessons in this period.', L, y, { color: MUTED }); y += 25; }
+    room(30);
+    rule(y - 16, INK, 1.2); y += 4;
+    put('Total due', L, y, { bold: true, size: 13 });
+    put(money(inv.total), C.amount, y, { bold: true, size: 13, align: 'right' });
+
+    if (inv.invoice_notes) {
+      const notes = wrap(inv.invoice_notes, R - L);
+      y += 42; room(Math.min(notes.length, 8) * 15 + 15);
+      put('PAYMENT DETAILS', L, y, { bold: true, size: 8, color: FAINT });
+      notes.forEach(t => { y += 15; room(0); put(t, L, y); });
+    }
+    if (inv.status === 'void') { y += 34; room(0); put('This invoice has been cancelled.', L, y, { bold: true, color: [179, 38, 30] }); }
+    return doc;
   }
 
   function termHTML(t) {
@@ -168,7 +240,7 @@
 
   root.TTHourly = {
     DAYS, today, price, minutesLabel, timeLabel, slotLabel, dateLabel, monthRange,
-    invoiceLines, invoiceNumber, termSummary, invoiceHTML, termHTML, planFor, currentPlan,
+    invoiceLines, invoiceNumber, termSummary, invoiceHTML, invoicePDF, termHTML, planFor, currentPlan,
     set(p, i) { plans = p || []; invoices = i || []; },
     plans(id) { return plans.filter(p => p.student_id === id).sort((a, b) => a.starts_on.localeCompare(b.starts_on)); },
     invoices(id) { return invoices.filter(i => i.student_id === id).sort((a, b) => b.period_start.localeCompare(a.period_start) || String(b.issued_at).localeCompare(String(a.issued_at))); },

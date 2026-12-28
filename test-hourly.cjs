@@ -72,6 +72,21 @@ const full = H.invoiceLines(lessons, 's', start, end, { upcoming: true });
 assert.deepEqual(full.map(l => [l.date, l.amount, l.upcoming]),
   [['2026-11-03', 150, false], ['2026-11-05', 100, false], ['2026-11-10', 50, false], ['2026-11-26', 150, true]],
   'booked lessons join the list, flagged; missed with no agreed charge still left out');
+assert(!inv.includes('<button'), 'the invoice page has no print button of its own; the app shares a PDF');
+
+// The PDF says the same as the page. A stand-in records what is written.
+function pdfText(invoice) {
+  const out = []; let pages = 1;
+  const noop = () => {};
+  class Fake { constructor() { return new Proxy(this, { get: (_, k) => k === 'text' ? t => out.push(t) : k === 'splitTextToSize' ? t => String(t).split('\n') : k === 'addPage' ? () => { pages++; } : noop }); } }
+  H.invoicePDF(invoice, Fake);
+  return { out, pages };
+}
+const pdf = pdfText({ number: 'INV-1', status: 'issued', issued_at: '2026-12-01T10:00:00Z', student_name: 'Zachy', period_start: start, period_end: end,
+  payer_name: 'A Parent', payer_reference: 'PO 9', lines, total: 300, tutor_name: 'Daniel Bower', tutor_address: 'Flat 7, London', invoice_notes: 'Account name: Daniel Bower\nSort code: 1' });
+for (const t of ['Daniel Bower', 'Flat 7', 'London', 'A Parent', 'Ref: PO 9', '1.5', '£100', '£150.00', '£300.00', 'Agreed price', 'Sort code: 1']) assert(pdf.out.includes(t), 'PDF shows ' + t);
+assert.equal(pdf.pages, 1);
+assert(pdfText({ number: 'X', issued_at: '2026-12-01', period_start: start, period_end: end, lines: Array(60).fill(lines[0]), total: 1 }).pages > 1, 'a long invoice runs onto another page');
 const term = H.termHTML({ student_name: 'Zachy', start: '2026-10-01', end: '2026-11-30', summary: t });
 assert(term.includes('Fractions, good progress') && term.includes('3.5 hours'));
 

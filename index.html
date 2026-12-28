@@ -1083,7 +1083,7 @@
 <body>
 <div id="root"></div>
 <script src="weekly-billing.js?v=6.64.0"></script>
-<script src="hourly-billing.js?v=6.62.0"></script>
+<script src="hourly-billing.js?v=6.66.0"></script>
 <script src="gcse-practice.js?v=4"></script>
 <script type="text/babel">
 const { useState, useEffect } = React;
@@ -8361,6 +8361,75 @@ Thanks!` : '';
 }
 
 // ---------- Hourly tuition sheet ----------
+// Only fetched when an invoice is opened: nobody else needs a PDF writer.
+// Pinned to one version, and the checksum means a changed file will not run.
+let jsPDFLoading = null;
+function loadJsPDF() {
+  if (window.jspdf?.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  if (!jsPDFLoading) jsPDFLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
+    s.integrity = 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3';
+    s.crossOrigin = 'anonymous';
+    s.onload = () => resolve(window.jspdf.jsPDF);
+    s.onerror = () => { jsPDFLoading = null; s.remove(); reject(new Error('load')); };
+    document.head.appendChild(s);
+  });
+  return jsPDFLoading;
+}
+
+// One invoice on screen, with the button that sends it. The PDF is made as
+// soon as this opens, not when Share is tapped: phones only allow the share
+// menu straight after a tap, and making the file first would use that up.
+function InvoiceView({ inv, onBack }) {
+  const [file, setFile] = useState(null);
+  const [problem, setProblem] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const frame = React.useRef(null);
+  // Made again if anything on it changes, such as the tutor's full name
+  // arriving a moment after the sheet opened, so the PDF matches the preview.
+  const contents = JSON.stringify(inv);
+  useEffect(() => {
+    let live = true;
+    setProblem(''); setFile(null);
+    loadJsPDF().then(JsPDF => {
+      const name = `Invoice ${inv.number} ${inv.student_name}`.replace(/[^\w \-]/g, '').trim() + '.pdf';
+      const made = new File([TTHourly.invoicePDF(inv, JsPDF).output('blob')], name, { type: 'application/pdf' });
+      if (live) setFile(made);
+    }).catch(() => { if (live) setProblem('Could not make the PDF. Check your connection and try again.'); });
+    return () => { live = false; };
+  }, [attempt, contents]);
+  const canShare = !!file && !!navigator.canShare && navigator.canShare({ files: [file] });
+
+  function download() {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url; a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  async function share() {
+    setProblem('');
+    if (!canShare) return download();
+    // The file on its own: WhatsApp can drop the attachment when text comes too.
+    try { await navigator.share({ files: [file] }); }
+    catch (e) { if (e?.name !== 'AbortError') setProblem('The share menu would not open. Tap Share PDF again.'); }
+  }
+  return <>
+    <iframe ref={frame} title={`Invoice ${inv.number}`} srcDoc={TTHourly.invoiceHTML(inv)} sandbox="allow-same-origin allow-modals"
+      style={{display:'block', width:'100%', height:'52vh', border:'1px solid var(--line)', borderRadius:'var(--r-md)', background:'#fff'}} />
+    {problem && <p className="wk-error" role="alert" style={{marginTop:10}}>{problem}</p>}
+    <div className="btn-row">
+      <button type="button" className="btn cancel" onClick={onBack}>Back</button>
+      {window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+        <button type="button" className="btn edit" onClick={() => frame.current?.contentWindow?.print()}>Print</button>}
+      {!file && problem
+        ? <button type="button" className="btn save" onClick={() => setAttempt(n => n + 1)}>Try again</button>
+        : <button type="button" className="btn save" disabled={!file} onClick={share}>{!file ? 'Making PDF…' : canShare ? 'Share PDF' : 'Download PDF'}</button>}
+    </div>
+    {canShare && <p className="wk-note" style={{marginTop:10}}>Share PDF opens your phone's share menu. Pick WhatsApp, then the person to send it to.</p>}
+  </>;
+}
 // The third billing arrangement: priced by the hour and by lesson length. The
 // database prices each lesson (see tutoring_hourly_price), so this sheet only
 // sets the arrangement up and reads it back. Built from the same pieces as the
@@ -8391,7 +8460,7 @@ function HourlyTuitionSheet({ student, lessons, session, onChanged, onClose }) {
   const meta = freshMeta || session?.user?.user_metadata || {};
   const today = H.today();
 
-  const [view, setView] = useState('main');   // main | setup | rate | invoices | term
+  const [view, setView] = useState('main');   // main | setup | rate | invoices | invoice | term
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [confirmingStop, setConfirmingStop] = useState(false);
@@ -8476,7 +8545,9 @@ function HourlyTuitionSheet({ student, lessons, session, onChanged, onClose }) {
   const upcomingCount = lines.filter(l => l.upcoming).length;
   const total = Math.round(lines.reduce((s, l) => s + l.amount, 0) * 100) / 100;
   const invoices = H.invoices(student.id);
-  const printable = inv => H.invoiceHTML({ ...inv, ...tutor, student_name: student.name,
+  const [shownInvoice, setShownInvoice] = useState(null);
+  const showInvoice = inv => { setShownInvoice(inv); go('invoice'); };
+  const fullInvoice = inv => ({ ...inv, ...tutor, student_name: student.name,
     invoice_notes: (H.planFor(student.id, inv.period_start) || plan || {}).invoice_notes || '' });
   function openPrint(html) {
     const w = window.open('', '_blank');
@@ -8490,19 +8561,15 @@ function HourlyTuitionSheet({ student, lessons, session, onChanged, onClose }) {
       number: H.invoiceNumber(student.name, month, invoices), period_start: range.start, period_end: range.end,
       payer: p?.payer || 'parent', payer_name: p?.payer_name || null, payer_reference: p?.payer_reference || null,
       lines, total, issued_at: new Date().toISOString() };
-    const w = window.open('', '_blank');   // opened before the save, or the browser treats it as a pop-up
-    run(async () => {
-      must(await supabase.from('tutoring_invoices').insert(inv));
-      if (w) { w.document.open(); w.document.write(printable({ ...inv, status: 'issued' })); w.document.close(); }
-    });
+    run(async () => { must(await supabase.from('tutoring_invoices').insert(inv)); }, () => showInvoice({ ...inv, status: 'issued' }));
   }
   // The month's invoice as it stands, opened to look at. Nothing is saved and
   // no number is used up, so it can be checked as often as needed.
   function viewInvoice() {
     const p = H.planFor(student.id, range.start) || plan;
-    openPrint(printable({ number: 'Draft', period_start: range.start, period_end: range.end,
+    showInvoice({ number: 'Draft', period_start: range.start, period_end: range.end,
       payer: p?.payer || 'parent', payer_name: p?.payer_name || null, payer_reference: p?.payer_reference || null,
-      lines, total, issued_at: new Date().toISOString(), status: 'draft' }));
+      lines, total, issued_at: new Date().toISOString(), status: 'draft' });
   }
   const setInvoiceStatus = (inv, status) => run(async () => must(await supabase.from('tutoring_invoices').update({ status }).eq('id', inv.id)));
 
@@ -8604,7 +8671,7 @@ function HourlyTuitionSheet({ student, lessons, session, onChanged, onClose }) {
               <button type="button" className="btn edit" disabled={!lines.length} onClick={viewInvoice}>View</button>
               <button type="button" className="btn save" disabled={busy || !lines.length} onClick={createInvoice}>Create invoice</button>
             </div>
-            <p className="wk-note" style={{marginTop:10}}>View opens the month's invoice to check, without saving it. Create invoice saves a copy here and opens it to print or save as a PDF. Nothing is sent automatically.</p>
+            <p className="wk-note" style={{marginTop:10}}>View opens the month's invoice to check, without saving it. Create invoice saves a copy here and opens it, ready to share as a PDF. Nothing is sent automatically.</p>
             {invoices.length > 0 && <div className="tools-menu"><ToolsSection title="Invoices">
               {invoices.map(inv => (
                 <div key={inv.id} className="tools-row" style={{cursor:'default', display:'flex', flexWrap:'wrap', gap:8, alignItems:'center'}}>
@@ -8613,13 +8680,15 @@ function HourlyTuitionSheet({ student, lessons, session, onChanged, onClose }) {
                     <span className="tools-row-sub">{TTHourly.dateLabel(inv.period_start)} to {TTHourly.dateLabel(inv.period_end)} · {payerLabel(inv.payer)}</span>
                   </span>
                   <span className={`pill ${inv.status === 'paid' ? 'ok' : inv.status === 'void' ? 'warn' : 'neutral'}`}>{inv.status === 'issued' ? 'Sent' : inv.status === 'paid' ? 'Paid' : 'Cancelled'}</span>
-                  <button type="button" className="btn edit" style={{flex:'0 0 auto'}} onClick={() => openPrint(printable(inv))}>Open</button>
+                  <button type="button" className="btn edit" style={{flex:'0 0 auto'}} onClick={() => showInvoice(inv)}>Open</button>
                   {inv.status === 'issued' && <button type="button" className="btn edit" style={{flex:'0 0 auto'}} disabled={busy} onClick={() => setInvoiceStatus(inv, 'paid')}>Mark paid</button>}
                   {inv.status === 'issued' && <button type="button" className="btn cancel" style={{flex:'0 0 auto'}} disabled={busy} onClick={() => setInvoiceStatus(inv, 'void')}>Cancel</button>}
                 </div>
               ))}
             </ToolsSection></div>}
           </>}
+
+          {view === 'invoice' && shownInvoice && <InvoiceView inv={fullInvoice(shownInvoice)} onBack={() => go('invoices')} />}
 
           {view === 'term' && <>
             <p className="wk-note">Lessons, attendance and your progress notes for a term, ready to print or attach to a report.</p>
@@ -8652,7 +8721,7 @@ function HourlyTuitionSheet({ student, lessons, session, onChanged, onClose }) {
               </div>
               <div className="tools-menu" style={{marginTop:0}}>
                 <ToolsSection title="This arrangement">
-                  <ToolsRow title="Monthly invoice" subtitle="Create, print or save as PDF" onClick={() => go('invoices')} end="›" />
+                  <ToolsRow title="Monthly invoice" subtitle="Create it and share it as a PDF" onClick={() => go('invoices')} end="›" />
                   <ToolsRow title="Progress summary" subtitle="Lessons and notes for a termly report" onClick={() => go('term')} end="›" />
                   <ToolsRow title="Edit details" subtitle="Weekly lessons, payer, terms" onClick={startEdit} end="›" />
                   <ToolsRow title="Change the rate" subtitle="From a date, keeping earlier prices" onClick={() => { setNewRate(String(plan.hourly_rate)); setRateFrom(today > plan.starts_on ? today : plan.starts_on); go('rate'); }} end="›" />
@@ -10461,7 +10530,7 @@ function App() {
           ))}
         </div>
 
-        {!loading && <div className="version-tag">v6.65.0</div>}
+        {!loading && <div className="version-tag">v6.66.0</div>}
       </div>
 
       {showAddModal && (
