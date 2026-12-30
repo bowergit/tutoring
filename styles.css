@@ -203,7 +203,6 @@ a:hover { color: var(--yellow-hi); }
 .dashboard-intro { color: var(--white); font-size: 1.2rem; line-height: 1.5; font-weight: 500; }
 .dashboard-view { margin: clamp(36px, 5vw, 60px) 0 clamp(40px, 5vw, 64px); perspective: 1400px; }
 .dashboard-view .shot { transform-origin: 50% 100%; }
-.dashboard-view figcaption { background: var(--blue); }
 .dashboard-points { display: grid; gap: 28px 40px; }
 .dashboard-points li { padding-top: 18px; border-top: 2px solid var(--line); position: relative; }
 .dashboard-points li::before {
@@ -252,14 +251,15 @@ a:hover { color: var(--yellow-hi); }
 .check-list svg path { fill: none; stroke: var(--navy-deep); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
 
 /* Real results */
-.progress { background: var(--navy-deep); padding: var(--gap-section) 0; }
+.progress { background: var(--blue); padding: var(--gap-section) 0; }
 .progress-grid { display: grid; gap: 32px; }
+.progress .label { color: var(--yellow); }
 .progress h2 { margin-bottom: 34px; }
 .progress-stack { display: grid; gap: 20px; max-width: 500px; }
 .progress-email { max-width: 460px; }
 
 /* Online lessons */
-.lessons { padding: var(--gap-section) 0; }
+.lessons { background: var(--navy-deep); padding: var(--gap-section) 0; }
 .lessons h2 { max-width: 12em; }
 .lessons .section-intro strong { display: block; margin-bottom: .5em; color: var(--white); font-size: 1.2rem; line-height: 1.45; font-weight: 600; }
 .lesson-wall { display: grid; gap: 16px; margin-top: clamp(36px, 5vw, 56px); }
@@ -271,17 +271,14 @@ a:hover { color: var(--yellow-hi); }
   background: var(--yellow); border-radius: var(--radius);
 }
 .lesson-callout p {
-  max-width: 25em; color: var(--navy-deep); font-family: var(--head); font-weight: 600;
+  max-width: 25em; margin-inline: auto; text-align: center; color: var(--navy-deep); font-family: var(--head); font-weight: 600;
   font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2.05rem); line-height: 1.22; letter-spacing: -.01em; text-wrap: balance;
 }
 
-/* First lesson */
-.first-lesson { background: var(--blue); padding: var(--gap-section) 0; }
-.first-lesson .label { color: var(--yellow); }
-.first-grid { display: grid; gap: 40px; }
-.first-lesson h2 { margin-bottom: 22px; }
-.first-lesson p:not(.label) { color: #d5e0ed; font-size: 1.125rem; max-width: 58ch; }
-.first-lesson .shot { max-width: 440px; }
+/* First lesson, beside the steps */
+.first-lesson h2 { margin-bottom: 16px; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
+.first-lesson p:not(.label) { color: #d5e0ed; max-width: 52ch; }
+.first-lesson .shot { max-width: 420px; margin-top: 28px; }
 
 /* FAQ */
 .faq { padding: var(--gap-section) 0; }
@@ -297,8 +294,13 @@ a:hover { color: var(--yellow-hi); }
 .faq-item summary::-webkit-details-marker { display: none; }
 .faq-item summary:hover { color: var(--yellow); }
 .faq-item summary:focus-visible { outline-offset: -3px; }
-.faq-item summary svg { flex: none; width: 24px; height: 24px; color: var(--yellow); transition: transform .5s var(--out); }
-.faq-item[open]:not(.closing) summary svg { transform: rotate(135deg); }
+.faq-item summary svg {
+  flex: none; width: 38px; height: 38px; padding: 8px; border-radius: 9px;
+  background: var(--blue); color: var(--yellow);
+  transition: transform .6s var(--out), background-color .25s, color .25s;
+}
+.faq-item[open]:not(.closing) summary svg { transform: rotate(180deg); background: var(--yellow); color: var(--navy-deep); }
+.faq-ask { margin-top: 32px; }
 .faq-answer { padding: 0 48px 28px 4px; max-width: 68ch; }
 
 /* Booking */
@@ -342,11 +344,12 @@ a:hover { color: var(--yellow-hi); }
   .about-inner { grid-template-columns: 1fr 1.12fr; gap: 72px; align-items: center; }
   .split-head { grid-template-columns: 1.05fr 1fr; gap: 72px; align-items: end; }
   .dashboard-points { grid-template-columns: repeat(4, 1fr); gap: 32px; }
-  .how-grid { grid-template-columns: 1fr 1.25fr; gap: 88px; align-items: start; }
-  .how-head { position: sticky; top: 132px; }
+  .how-grid { grid-template-columns: 1fr 1.25fr; column-gap: 88px; align-items: start; }
+  .how-grid { grid-template-rows: auto 1fr; row-gap: 72px; }
+  .steps { grid-column: 2; grid-row: 1 / 3; }
+  .first-lesson { grid-column: 1; grid-row: 2; align-self: start; position: sticky; top: 116px; }
   .feedback .wrap { display: grid; grid-template-columns: 1fr 3fr; gap: 56px; align-items: start; }
   .progress-grid { grid-template-columns: 460px 1fr; gap: 80px; align-items: center; }
-  .first-grid { grid-template-columns: 1.25fr 1fr; gap: 80px; align-items: center; }
   .faq-grid { grid-template-columns: 1fr 1.6fr; gap: 72px; align-items: start; }
 }
 
@@ -360,7 +363,10 @@ a:hover { color: var(--yellow-hi); }
 
 @media (max-width: 639px) {
   :root { --wrap: calc(100% - 40px); }
-  .nav { height: 68px; }
+  .nav { height: 68px; gap: 10px; }
+  .brand { gap: 9px; font-size: 1.1rem; }
+  .brand svg { width: 32px; height: 29px; }
+  .nav-book { padding: 0 14px; font-size: .95rem; }
   .site-header { margin-bottom: -68px; }
   .hero { padding-top: 68px; }
   .hero-copy { padding-top: 30px; }
@@ -371,6 +377,11 @@ a:hover { color: var(--yellow-hi); }
   .name-tag { font-size: .925rem; }
   .cta-footer .btn { flex: 1 1 100%; }
   .faq-answer { padding-right: 8px; }
+}
+
+@media (max-width: 350px) {
+  .brand span { display: none; }
+  .hero-actions { grid-template-columns: 1fr; }
 }
 
 /* Motion. Everything is visible without it; .js only adds the start states. */
