@@ -6,13 +6,15 @@ Static, mobile-first website for Daniel Bower GCSE Maths Tutoring.
 
 - `index.html` - homepage
 - `404.html` - fallback page
-- `styles.css` - full responsive design system
+- `info/index.html` - same page for parents ready to book a first lesson (its own calendar)
+- `styles.css` - all styling, dark theme only
+- `site.js` - small scroll and hover motion
 - `robots.txt` and `sitemap.xml` - SEO support files
 - `assets/` - optimised WebP assets derived from the supplied PDF
 
 ## Local preview
 
-This site has no build step. Open `index.html` directly, or run a small static server:
+This site has no build step. Run a small static server:
 
 ```powershell
 python -m http.server 8788

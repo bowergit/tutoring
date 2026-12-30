@@ -15,15 +15,17 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="favicon.ico" sizes="any">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0c1c32">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css?v=2">
+    <script>document.documentElement.classList.add('js')</script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -31,7 +33,7 @@
     <header class="site-header">
       <nav class="nav wrap" aria-label="Main navigation">
         <a class="brand" href="/" aria-label="Bower Maths home">
-          <span class="brand-mark" aria-hidden="true">B</span>
+          <svg viewBox="0 0 132 121" aria-hidden="true"><rect class="sq-a" width="52" height="47" fill="#ff8552"/><rect x="31" y="34" width="72" height="63" fill="#2a6ba6"/><rect class="sq-c" x="81" y="74" width="51" height="47" fill="#ffcb3d"/><path d="M58 56l18 18M76 56L58 74" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>
           <span>Bower Maths</span>
         </a>
         <a class="nav-book" href="#ready-to-get-started">Book a Free Call</a>
@@ -44,28 +46,33 @@
       <section class="hero">
         <div class="hero-inner wrap">
           <div class="hero-copy">
-            <span class="hero-eyebrow">Daniel Bower · maths coach</span>
-            <h1>Maths coaching for Years 7 to 13, specialising in GCSE and A Level</h1>
+            <h1>Maths coaching for Years 7&nbsp;to&nbsp;13, specialising in <span class="ink">GCSE and A Level<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 13C60 5 190 3 297 8"/></svg></span></h1>
             <p class="hero-sub">Weekly lessons, support throughout the week and focused practice to help your child make steady progress.</p>
             <p class="hero-body">As your child's maths coach, I help them in our weekly lesson and between sessions. They can ask questions when they get stuck, see their progress on a dashboard and know what to practise next. I keep the work manageable and focused on what they need.</p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#ready-to-get-started">Book here</a>
-              <a class="btn btn-whatsapp" href="https://wa.me/447407437292">WhatsApp me</a>
+              <a class="btn btn-whatsapp" href="https://wa.me/447407437292"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.5 8.5 0 1 1 8 19.3z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg>WhatsApp me</a>
             </div>
-            <p class="hero-dbs"><span class="dbs-tick" aria-hidden="true">&#10003;</span> Enhanced DBS checked</p>
+            <p class="hero-dbs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.8z"/><path d="M8.7 12l2.4 2.4 4.3-4.6"/></svg>Enhanced DBS checked</p>
           </div>
-          <figure class="hero-media">
-            <img src="assets/media/01.webp" width="1170" height="688" alt="Parent recommendation comments for Daniel Bower">
-          </figure>
+          <div class="stage">
+            <span class="sq sq-blue" aria-hidden="true"></span>
+            <span class="sq sq-orange" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+            <img class="portrait" src="/assets/media/daniel-portrait.webp" width="771" height="1118" alt="Daniel Bower" fetchpriority="high">
+            <span class="sq sq-yellow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+            <span class="name-tag">Daniel Bower · maths coach</span>
+            <figure class="shot light hero-comment"><img src="/assets/media/01.webp" width="1170" height="688" alt="Parent recommendation comments for Daniel Bower"></figure>
+          </div>
         </div>
       </section>
 
       <!-- ABOUT -->
       <section class="about" id="about">
         <div class="about-inner wrap">
-          <figure class="about-portrait">
-            <img src="assets/media/headshot.png" width="1334" height="891" alt="Daniel Bower teaching a maths lesson online">
-          </figure>
+          <div class="about-pics">
+            <figure class="about-portrait"><img src="/assets/media/daniel-lesson.webp" width="1062" height="898" alt="Daniel Bower teaching a maths lesson online" loading="lazy" decoding="async"></figure>
+            <figure class="shot light pop"><img src="/assets/media/03.webp" width="1170" height="552" alt="Parent feedback recommending Daniel Bower" loading="lazy" decoding="async"></figure>
+          </div>
           <div class="about-content">
             <p class="label">About Daniel</p>
             <h2>Hi, I'm Daniel.</h2>
@@ -75,44 +82,33 @@
             <p>My goal is simple: to help students build confidence, understand the "why" behind the maths, and leave each lesson feeling more capable than when they arrived.</p>
           </div>
         </div>
-        <div class="stats-row">
-          <div class="stats-inner wrap">
-            <ul class="stats" aria-label="At a glance">
-              <li>
-                <strong>7+</strong>
-                <span>Years teaching Maths</span>
-              </li>
-              <li>
-                <strong>130+</strong>
-                <span>Students supported</span>
-              </li>
-              <li>
-                <strong>+3</strong>
-                <span>Average grade increase*</span>
-              </li>
-            </ul>
-            <p class="stats-note">*Average improvement after one academic year of regular tuition.</p>
-          </div>
-        </div>
-        <div class="about-feedback wrap">
-          <figure class="img-frame">
-            <img src="assets/media/03.webp" width="1170" height="552" alt="Parent feedback recommending Daniel Bower">
-          </figure>
+        <div class="wrap">
+          <ul class="stats" aria-label="At a glance">
+            <li><strong>7+</strong> <span>Years teaching Maths</span></li>
+            <li><strong>130+</strong> <span>Students supported</span></li>
+            <li><strong>+3</strong> <span>Average grade increase*</span></li>
+          </ul>
+          <p class="stats-note">*Average improvement after one academic year of regular tuition.</p>
         </div>
       </section>
 
       <!-- PROGRESS DASHBOARD -->
       <section class="dashboard" id="progress-dashboard">
         <div class="wrap">
-          <p class="label">Progress Dashboard</p>
-          <h2>Know exactly how your child is improving</h2>
-          <p class="dashboard-intro">One of the biggest frustrations with private tuition is not knowing whether it's actually making a difference.</p>
-          <p class="dashboard-body">Every student receives their own Progress Dashboard, where every past paper, every mark and every improvement is tracked throughout the year. Rather than relying on instinct, you'll be able to clearly see how confidence and exam performance develops over time.</p>
-          <figure class="img-frame dashboard-img">
-            <img src="assets/media/07.webp" width="1800" height="878" alt="Progress Dashboard showing past papers and marks tracked over time">
-            <figcaption>Progress Dashboard</figcaption>
-          </figure>
-          <ul class="dashboard-cards">
+          <div class="split-head">
+            <div>
+              <p class="label">Progress Dashboard</p>
+              <h2>Know exactly how your child is improving</h2>
+            </div>
+            <div>
+              <p class="dashboard-intro">One of the biggest frustrations with private tuition is not knowing whether it's actually making a difference.</p>
+              <p class="dashboard-body">Every student receives their own Progress Dashboard, where every past paper, every mark and every improvement is tracked throughout the year. Rather than relying on instinct, you'll be able to clearly see how confidence and exam performance develops over time.</p>
+            </div>
+          </div>
+          <div class="dashboard-view">
+            <figure class="shot light"><img src="/assets/media/07.webp" width="1413" height="679" alt="Progress Dashboard showing past papers and marks tracked over time" loading="lazy" decoding="async"><figcaption>Progress Dashboard</figcaption></figure>
+          </div>
+          <ul class="dashboard-points">
             <li>
               <h3>Every past paper organised</h3>
               <p>Students always know what they've completed and what's left to tackle.</p>
@@ -134,50 +130,52 @@
       </section>
 
       <!-- HOW IT WORKS -->
-      <section class="dark-section" id="how-it-works">
-        <div class="narrow">
-          <p class="label label-light">How it works</p>
-          <h2>A simple system built for steady progress</h2>
-          <p class="section-intro">Designed to build confidence and improve results, every week.</p>
-          <ol class="timeline">
+      <section class="how" id="how-it-works">
+        <div class="how-grid wrap">
+          <div class="how-head">
+            <p class="label">How it works</p>
+            <h2>A simple system built for steady progress</h2>
+            <p class="section-intro">Designed to build confidence and improve results, every week.</p>
+          </div>
+          <ol class="steps">
             <li>
-              <div class="tl-marker"><span>1</span></div>
-              <div class="tl-body">
+              <span class="step-n">1</span>
+              <div>
                 <h3>Initial Assessment</h3>
                 <p>The first lesson is used to understand your child's current level, identify knowledge gaps and agree realistic goals. We'll usually look through recent school work, a test or topics they are finding difficult.</p>
               </div>
             </li>
             <li>
-              <div class="tl-marker"><span>2</span></div>
-              <div class="tl-body">
+              <span class="step-n">2</span>
+              <div>
                 <h3>Weekly 1:1 Lessons</h3>
                 <p>Each lesson focuses on the areas that will make the biggest difference, whether that's understanding difficult topics, improving exam technique or preparing for upcoming tests.</p>
               </div>
             </li>
             <li>
-              <div class="tl-marker"><span>3</span></div>
-              <div class="tl-body">
+              <span class="step-n">3</span>
+              <div>
                 <h3>Support Between Lessons</h3>
                 <p>Students can message in our WhatsApp group if they get stuck on homework or revision, so they don't have to wait until the next lesson.</p>
               </div>
             </li>
             <li>
-              <div class="tl-marker"><span>4</span></div>
-              <div class="tl-body">
+              <span class="step-n">4</span>
+              <div>
                 <h3>Structured Revision</h3>
                 <p>Students receive access to a revision tracker with past papers, mark schemes and progress tracking, helping them revise in a clear and organised way.</p>
               </div>
             </li>
             <li>
-              <div class="tl-marker"><span>5</span></div>
-              <div class="tl-body">
+              <span class="step-n">5</span>
+              <div>
                 <h3>Parent Visibility</h3>
                 <p>Parents can clearly see what has been covered, how their child is progressing and what we'll be focusing on next.</p>
               </div>
             </li>
             <li>
-              <div class="tl-marker"><span>6</span></div>
-              <div class="tl-body">
+              <span class="step-n">6</span>
+              <div>
                 <h3>Greater Confidence and Better Results</h3>
                 <p>Every part of the system is designed to make revision less overwhelming and help students make steady progress throughout the year.</p>
               </div>
@@ -189,18 +187,12 @@
       <!-- FEEDBACK -->
       <section class="feedback" id="feedback">
         <div class="wrap">
-          <p class="label">What parents say</p>
+          <h2>What parents say</h2>
           <div class="feedback-grid">
-            <figure class="img-frame dark">
-              <img src="assets/media/04.webp" width="1170" height="1090" alt="WhatsApp parent feedback about a student remembering maths content">
-            </figure>
+            <figure class="shot pop"><img src="/assets/media/04.webp" width="1170" height="1090" alt="WhatsApp parent feedback about a student remembering maths content" loading="lazy" decoding="async"></figure>
             <div class="feedback-stack">
-              <figure class="img-frame">
-                <img src="assets/media/05.webp" width="1170" height="527" alt="Parent message saying a student is more confident about maths">
-              </figure>
-              <figure class="img-frame dark">
-                <img src="assets/media/06.webp" width="1170" height="594" alt="Parent message about school test scores improving">
-              </figure>
+              <figure class="shot light pop" style="--wait:.12s"><img src="/assets/media/05.webp" width="1170" height="527" alt="Parent message saying a student is more confident about maths" loading="lazy" decoding="async"></figure>
+              <figure class="shot pop" style="--wait:.24s"><img src="/assets/media/06.webp" width="1170" height="594" alt="Parent message about school test scores improving" loading="lazy" decoding="async"></figure>
             </div>
           </div>
         </div>
@@ -208,61 +200,55 @@
 
       <!-- WHAT'S INCLUDED -->
       <section class="included" id="included">
-        <div class="narrow">
+        <div class="wrap">
           <p class="label">Also included</p>
           <h2>More than just a weekly lesson</h2>
           <ul class="check-list">
-            <li>A focused 1:1 lesson built around current school work, tests, weak topics and target grades.</li>
-            <li>Support between lessons via WhatsApp when a student gets stuck on homework or revision.</li>
-            <li>Every online lesson is recorded and accessible for 6 months, making revision easier before tests.</li>
-            <li>Flexible online booking for extra sessions or rearrangements.</li>
+            <li style="--wait:0.00s"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8"/><path pathLength="1" d="M9.5 17.5l5.4 5.4L24.5 12"/></svg><span>A focused 1:1 lesson built around current school work, tests, weak topics and target grades.</span></li>
+            <li style="--wait:0.12s"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8"/><path pathLength="1" d="M9.5 17.5l5.4 5.4L24.5 12"/></svg><span>Support between lessons via WhatsApp when a student gets stuck on homework or revision.</span></li>
+            <li style="--wait:0.24s"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8"/><path pathLength="1" d="M9.5 17.5l5.4 5.4L24.5 12"/></svg><span>Every online lesson is recorded and accessible for 6 months, making revision easier before tests.</span></li>
+            <li style="--wait:0.36s"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8"/><path pathLength="1" d="M9.5 17.5l5.4 5.4L24.5 12"/></svg><span>Flexible online booking for extra sessions or rearrangements.</span></li>
           </ul>
         </div>
       </section>
 
       <!-- PROGRESS -->
       <section class="progress" id="progress">
-        <div class="wrap">
-          <p class="label">Real results</p>
-          <h2>Real examples of student progress</h2>
-          <div class="progress-grid">
-            <figure class="img-frame">
-              <img src="assets/media/08.webp" width="1170" height="1489" alt="Maths Pupil of the Month email">
-            </figure>
+        <div class="progress-grid wrap">
+          <figure class="shot light progress-email"><img src="/assets/media/08.webp" width="1170" height="1489" alt="Maths Pupil of the Month email" loading="lazy" decoding="async"></figure>
+          <div>
+            <p class="label">Real results</p>
+            <h2>Real examples of student progress</h2>
             <div class="progress-stack">
-              <figure class="img-frame dark">
-                <img src="assets/media/09.webp" width="1170" height="465" alt="Parent message saying a student moved from grade 2 to grade 5">
-              </figure>
-              <figure class="img-frame dark">
-                <img src="assets/media/mathsreview.jpeg" width="983" height="493" alt="Parent message saying a student came out of the exam smiling and felt prepared">
-              </figure>
+              <figure class="shot pop"><img src="/assets/media/09.webp" width="1170" height="465" alt="Parent message saying a student moved from grade 2 to grade 5" loading="lazy" decoding="async"></figure>
+              <figure class="shot pop" style="--wait:.12s"><img src="/assets/media/mathsreview.jpeg" width="983" height="493" alt="Parent message saying a student came out of the exam smiling and felt prepared" loading="lazy" decoding="async"></figure>
             </div>
           </div>
         </div>
       </section>
 
       <!-- ONLINE LESSONS -->
-      <section class="dark-section lessons" id="online-lessons">
-        <div class="narrow">
-          <p class="label label-light">Inside a lesson</p>
-          <h2>A closer look at online lessons</h2>
-          <p class="section-intro"><strong>Parents are often surprised by how interactive online lessons are.</strong> Both the student and I write on the screen together, difficult questions are broken into manageable steps, and lessons feel much closer to sitting side by side than watching someone talk on Zoom.</p>
-          <div class="lesson-grid">
-            <figure class="img-frame">
-              <img src="assets/media/10.webp" width="1024" height="515" alt="Online lesson worked example with annotations">
-            </figure>
-            <figure class="img-frame">
-              <img src="assets/media/11.webp" width="1024" height="580" alt="Online lesson simultaneous equations worked solution">
-            </figure>
-            <figure class="img-frame">
-              <img src="assets/media/12.webp" width="1024" height="810" alt="Online lesson graph and gradient annotations">
-            </figure>
-            <figure class="img-frame">
-              <img src="assets/media/13.webp" width="1024" height="588" alt="Online lesson probability tree annotations">
-            </figure>
-            <figure class="img-frame">
-              <img src="assets/media/14.webp" width="1800" height="862" alt="Online lesson two way table annotations">
-            </figure>
+      <section class="lessons" id="online-lessons">
+        <div class="wrap">
+          <div class="split-head">
+            <div>
+              <p class="label">Inside a lesson</p>
+              <h2>A closer look at online lessons</h2>
+            </div>
+            <p class="section-intro"><strong>Parents are often surprised by how interactive online lessons are.</strong> Both the student and I write on the screen together, difficult questions are broken into manageable steps, and lessons feel much closer to sitting side by side than watching someone talk on Zoom.</p>
+          </div>
+          <div class="lesson-wall">
+            <div class="lesson-row">
+              <figure class="shot light r12"><img src="/assets/media/12.webp" width="1024" height="810" alt="Online lesson graph and gradient annotations" loading="lazy" decoding="async"></figure>
+              <div class="lesson-col">
+                <figure class="shot light"><img src="/assets/media/10.webp" width="1024" height="515" alt="Online lesson worked example with annotations" loading="lazy" decoding="async"></figure>
+                <figure class="shot light"><img src="/assets/media/13.webp" width="1024" height="588" alt="Online lesson probability tree annotations" loading="lazy" decoding="async"></figure>
+              </div>
+            </div>
+            <div class="lesson-row">
+              <figure class="shot light r11"><img src="/assets/media/11.webp" width="1024" height="580" alt="Online lesson simultaneous equations worked solution" loading="lazy" decoding="async"></figure>
+              <figure class="shot light r14"><img src="/assets/media/14.webp" width="1800" height="862" alt="Online lesson two way table annotations" loading="lazy" decoding="async"></figure>
+            </div>
           </div>
           <div class="lesson-callout">
             <p>Every online lesson is recorded and accessible for 6 months, making it easy to revisit topics before exams.</p>
@@ -272,60 +258,68 @@
 
       <!-- FIRST LESSON -->
       <section class="first-lesson" id="first-lesson">
-        <div class="narrow">
-          <p class="label">Getting started</p>
-          <h2>The first lesson</h2>
-          <p>The first lesson is about understanding where the student is now, not jumping straight into teaching.</p>
-          <p>We'll normally look through recent school work or a test, identify the biggest gaps, and make a plan for the weeks ahead.</p>
-          <figure class="img-frame">
-            <img src="assets/media/15.webp" width="962" height="354" alt="Parent message saying a student is confident and happy after the lesson">
-          </figure>
+        <div class="first-grid wrap">
+          <div>
+            <p class="label">Getting started</p>
+            <h2>The first lesson</h2>
+            <p>The first lesson is about understanding where the student is now, not jumping straight into teaching.</p>
+            <p>We'll normally look through recent school work or a test, identify the biggest gaps, and make a plan for the weeks ahead.</p>
+          </div>
+          <figure class="shot light pop"><img src="/assets/media/15.webp" width="962" height="354" alt="Parent message saying a student is confident and happy after the lesson" loading="lazy" decoding="async"></figure>
         </div>
       </section>
 
       <!-- FAQ -->
       <section class="faq" id="faq" aria-labelledby="faq-title">
-        <div class="narrow">
-          <p class="label">Questions parents ask</p>
-          <h2 id="faq-title">Maths coaching, explained</h2>
-          <details class="faq-item" open>
-            <summary>What's the difference between a maths coach and a tutor?</summary>
-            <div class="faq-answer">
-              <p>I call myself a maths coach because the support continues throughout the week. The weekly lesson gives us time to work through topics together, but students also have help between sessions and a clear plan for what to practise.</p>
-              <p>If your child gets stuck, they can ask a question in our WhatsApp group instead of saving it for the next lesson. Their Progress Dashboard helps us see what's improving and where to focus next.</p>
-              <p>I choose manageable work that tackles the gaps we find. The aim is to give your child the right work for their next step, without overwhelming them with piles of extra questions.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>Can my child ask for help between lessons?</summary>
-            <div class="faq-answer">
-              <p>Yes. Students can send questions in our WhatsApp group when they get stuck on homework or revision. They can ask during the week without waiting for our next lesson to raise it.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>How will I know my child is making progress?</summary>
-            <div class="faq-answer">
-              <p>Every student has a Progress Dashboard that keeps their past papers and marks in one place. You can see how their results develop over time, and we use it to spot the topics that need more attention.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>Will my child have lots of extra work?</summary>
-            <div class="faq-answer">
-              <p>I keep practice focused and manageable, taking school work and upcoming tests into account. We work on the areas that need attention, with a clear reason for each task, so your child knows what to focus on.</p>
-            </div>
-          </details>
+        <div class="faq-grid wrap">
+          <div>
+            <p class="label">Questions parents ask</p>
+            <h2 id="faq-title">Maths coaching, explained</h2>
+          </div>
+          <div>
+            <details class="faq-item" open>
+              <summary><span>What's the difference between a maths coach and a tutor?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+              <div class="faq-answer">
+                <p>I call myself a maths coach because the support continues throughout the week. The weekly lesson gives us time to work through topics together, but students also have help between sessions and a clear plan for what to practise.</p>
+                <p>If your child gets stuck, they can ask a question in our WhatsApp group instead of saving it for the next lesson. Their Progress Dashboard helps us see what's improving and where to focus next.</p>
+                <p>I choose manageable work that tackles the gaps we find. The aim is to give your child the right work for their next step, without overwhelming them with piles of extra questions.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary><span>Can my child ask for help between lessons?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+              <div class="faq-answer">
+                <p>Yes. Students can send questions in our WhatsApp group when they get stuck on homework or revision. They can ask during the week without waiting for our next lesson to raise it.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary><span>How will I know my child is making progress?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+              <div class="faq-answer">
+                <p>Every student has a Progress Dashboard that keeps their past papers and marks in one place. You can see how their results develop over time, and we use it to spot the topics that need more attention.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary><span>Will my child have lots of extra work?</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+              <div class="faq-answer">
+                <p>I keep practice focused and manageable, taking school work and upcoming tests into account. We work on the areas that need attention, with a clear reason for each task, so your child knows what to focus on.</p>
+              </div>
+            </details>
+          </div>
         </div>
       </section>
 
       <!-- BOOKING / CTA -->
-      <section class="dark-section cta" id="ready-to-get-started" style="scroll-margin-top: 68px;">
-        <div class="narrow">
-          <p class="label label-light">Get started</p>
-          <h2>Ready to take the next step?</h2>
-          <p class="section-intro">If you'd like to see whether we're a good fit, simply book a quick chat using the calendar below. If it feels like the right fit, we can then arrange the first lesson.</p>
+      <section class="cta" id="ready-to-get-started">
+        <div class="wrap">
+          <div class="split-head">
+            <div>
+              <p class="label">Get started</p>
+              <h2>Ready to take the next step?</h2>
+            </div>
+            <p class="section-intro">If you'd like to see whether we're a good fit, simply book a quick chat using the calendar below. If it feels like the right fit, we can then arrange the first lesson.</p>
+          </div>
           <div class="cal-shell">
             <!-- Cal inline embed code begins -->
-            <div style="width:100%;height:100%;overflow:scroll" id="my-cal-inline-maths-chat"></div>
+            <div style="width:100%;min-height:640px" id="my-cal-inline-maths-chat"></div>
             <script type="text/javascript">
               (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api;p(cal.ns[namespace], ar);p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
             Cal("init", "maths-chat", {origin:"https://app.cal.com"});
@@ -334,17 +328,17 @@
 
               Cal.ns["maths-chat"]("inline", {
                 elementOrSelector:"#my-cal-inline-maths-chat",
-                config: {"layout":"month_view","useSlotsViewOnSmallScreen":"true"},
+                config: {"layout":"month_view","useSlotsViewOnSmallScreen":"true","theme":"dark"},
                 calLink: "bower/maths-chat",
               });
 
-              Cal.ns["maths-chat"]("ui", {"cssVarsPerTheme":{"light":{"cal-brand":"#10331b"},"dark":{"cal-brand":"#d3b890"}},"hideEventTypeDetails":false,"layout":"month_view"});
+              Cal.ns["maths-chat"]("ui", {"theme":"dark","cssVarsPerTheme":{"light":{"cal-brand":"#153d66"},"dark":{"cal-brand":"#ffcb3d"}},"hideEventTypeDetails":false,"layout":"month_view"});
               </script>
             <!-- Cal inline embed code ends -->
           </div>
           <div class="cta-footer">
             <p class="cta-nudge">Can't find a suitable time? Just send me a WhatsApp or email and I'll do my best to accommodate you.</p>
-            <a class="btn btn-whatsapp btn-whatsapp-lg" href="https://wa.me/447407437292">Any Qs, WhatsApp me</a>
+            <a class="btn btn-whatsapp btn-solid" href="https://wa.me/447407437292"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.5 8.5 0 1 1 8 19.3z"/><path d="M8.5 10.5h7M8.5 14h4.5"/></svg>Any Qs, WhatsApp me</a>
             <a class="btn btn-email" href="mailto:daniel@bowermaths.co.uk?subject=Maths%20coaching%20enquiry">Or email me</a>
             <p class="footer-note">Online and in-person support available for Years 7&ndash;13</p>
           </div>
@@ -352,5 +346,6 @@
       </section>
 
     </main>
+    <script src="/site.js?v=1" defer></script>
   </body>
 </html>
