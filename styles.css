@@ -158,7 +158,8 @@ a:hover { color: var(--yellow-hi); }
   fill: none; stroke: var(--yellow); stroke-width: 5; stroke-linecap: round;
   stroke-dasharray: 1; stroke-dashoffset: 0;
 }
-.hero-sub { margin: 30px 0 14px; max-width: 34em; color: var(--white); font-size: 1.25rem; line-height: 1.45; font-weight: 500; }
+.hero-teach { margin: 30px 0 0; color: var(--yellow); font-size: 1.25rem; line-height: 1.4; font-weight: 600; }
+.hero-sub { margin: 12px 0 14px; max-width: 34em; color: var(--white); font-size: 1.25rem; line-height: 1.45; font-weight: 500; }
 .hero-body { max-width: 36em; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .hero-dbs { display: flex; align-items: center; gap: 10px; margin-top: 22px; color: var(--white); font-weight: 600; font-size: 1rem; }
@@ -370,7 +371,8 @@ a:hover { color: var(--yellow-hi); }
   .site-header { margin-bottom: -68px; }
   .hero { padding-top: 68px; }
   .hero-copy { padding-top: 30px; }
-  .hero-sub { margin-top: 26px; font-size: 1.175rem; }
+  .hero-teach { margin-top: 26px; font-size: 1.175rem; }
+  .hero-sub { font-size: 1.175rem; }
   .hero-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .hero-actions .btn { padding: 0 10px; }
   .stage { height: 470px; margin-top: 8px; }
